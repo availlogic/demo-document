@@ -4,7 +4,6 @@ import { SAMPLE_EXTRACTIONS } from './data/sampleExtractions';
 import { SAMPLE_BOUNDING_BOXES } from './data/sampleBoundingBoxes';
 import { SampleDocument, ExtractionResult } from './types';
 
-import { Topbar } from './components/Topbar';
 import { IntroBanner } from './components/IntroBanner';
 import { SampleSelector } from './components/SampleSelector';
 import { DocumentViewer } from './components/DocumentViewer';
@@ -42,9 +41,6 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-100">
-      {/* Topbar Header */}
-      <Topbar />
-
       {/* Main Workspace Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4">
         {/* Hero Intro Banner */}
@@ -81,13 +77,6 @@ export function App() {
         {/* Free-Text AI Extraction Sandbox Section */}
         <FreeTextExtractor />
       </main>
-
-      {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto">
-        <div className="max-w-7xl mx-auto px-4">
-          <p>© 2026 AvailLogic Inc. All rights reserved. Document AI Extraction Showcase.</p>
-        </div>
-      </footer>
     </div>
   );
 }

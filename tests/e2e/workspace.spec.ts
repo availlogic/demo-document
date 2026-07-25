@@ -5,10 +5,10 @@ test.describe('Invoice Scanner Demo E2E Workflows', () => {
     await page.goto('/');
   });
 
-  test('User Journey 1: Header Topbar & Initial Sample A Loading', async ({ page }) => {
-    // Topbar check
-    await expect(page.locator('header')).toContainText('Invoice Scanner');
-    await expect(page.locator('header')).toContainText('Document AI Showcase');
+  test('User Journey 1: Workspace & Initial Sample A Loading (Embedded Mode)', async ({ page }) => {
+    // Header & Footer should not be present in embedded mode
+    await expect(page.locator('header')).toHaveCount(0);
+    await expect(page.locator('footer')).toHaveCount(0);
 
     // Hero intro banner check
     await expect(page.getByText(/Interactive X-Ray Document AI Demonstration/i)).toBeVisible();
