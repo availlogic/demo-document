@@ -37,7 +37,14 @@ test.describe('Invoice Scanner Demo E2E Workflows', () => {
     await expect(page.getByText('Expected 2,750.00, found 2,000.00')).toBeVisible();
   });
 
-  test('User Journey 3: Free-Text AI Sandbox Extraction', async ({ page }) => {
+  test('User Journey 3: Image & Free-Text AI Sandbox Extraction', async ({ page }) => {
+    // Check Image Sandbox tab is visible by default
+    await expect(page.getByRole('button', { name: /Invoice Image Upload/i })).toBeVisible();
+
+    // Switch to Free-Text tab
+    const freeTextTab = page.getByRole('button', { name: /Free-Text Sandbox/i });
+    await freeTextTab.click();
+
     const textarea = page.locator('textarea');
     await expect(textarea).toBeVisible();
 

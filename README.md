@@ -11,7 +11,7 @@ Enterprise accounts payable and procurement teams spend thousands of hours trans
 The **Invoice Scanner Demo** (`document.availlogic.com`) solves this by providing:
 1. **Explainable Visual AI ("X-Ray Vision")**: Interactive bidirectional hover/tap synchronization between extracted JSON data fields and responsive SVG bounding box overlays on source document images.
 2. **Automated Compliance Auditing**: Instant pass/fail math checks (Line Items Sum vs Subtotal, Tax Rate Calculation, Subtotal + Tax vs Total, Date Sequence) with explicit variance reporting (demonstrated in Sample D).
-3. **Hybrid Edge Architecture**: Instant pre-computed static sample loading paired with a rate-limited Cloudflare Pages Function proxying Anthropic Claude 3.5 Sonnet for unstructured free-text extractions.
+3. **Hybrid Edge Architecture & Multi-Modal Sandbox**: Instant pre-computed static sample loading paired with a rate-limited Cloudflare Pages Function proxying MiniMax M3 / Anthropic Claude for unstructured free-text extractions and single-image invoice OCR extractions.
 
 ---
 
@@ -22,17 +22,17 @@ The **Invoice Scanner Demo** (`document.availlogic.com`) solves this by providin
                                              │
                        ┌─────────────────────┴─────────────────────┐
                        │                                           │
-         (Static Sample Selection &                        (Free Text AI
-          Bounding Box Hover/Tap)                          Extraction Request)
+         (Static Sample Selection &                        (Dual-Mode AI Extraction:
+          Bounding Box Hover/Tap)                          Image Upload or Free-Text)
                        │                                           │
                        ▼                                           ▼
           ┌───────────────────────────┐               ┌───────────────────────────┐
-          │   React Single Page App   │               │   React Single Page App   │
-          │   (Cloudflare Pages CDN)  │               │   (Free Text Component)   │
+          │   React Single Page App   │               │ React Dual-Mode Sandbox   │
+          │   (Cloudflare Pages CDN)  │               │ (LocalStorage Image Cache)│
           └────────────┬──────────────┘               └────────────┬──────────────┘
                        │                                           │
                        │ Pre-computed                              │ POST /api/extract
-                       │ Extraction Payload &                      │ Payload: { text }
+                       │ Extraction Payload &                      │ Payload: { text } or { image, mediaType }
                        │ Normalized Bounding Boxes                 │
                        ▼                                           ▼
           ┌───────────────────────────┐               ┌───────────────────────────┐
@@ -46,8 +46,8 @@ The **Invoice Scanner Demo** (`document.availlogic.com`) solves this by providin
                                                     │                             │
                                                     ▼                             ▼
                                       ┌──────────────────────────┐  ┌──────────────────────────┐
-                                      │ Cloudflare KV Namespace  │  │ Anthropic Claude API     │
-                                      │ (RATE_LIMIT_KV)          │  │ (claude-3-5-sonnet)     │
+                                      │ Cloudflare KV Namespace  │  │ MiniMax M3 Vision /      │
+                                      │ (RATE_LIMIT_KV)          │  │ Anthropic Claude API     │
                                       └──────────────────────────┘  └──────────────────────────┘
 ```
 
@@ -55,7 +55,7 @@ The **Invoice Scanner Demo** (`document.availlogic.com`) solves this by providin
 - **Frontend**: React 18, TypeScript, Tailwind CSS, Lucide Icons, Vite
 - **Edge Backend**: Cloudflare Pages Functions (Node.js 20.x runtime compatible)
 - **Rate Limiting**: Cloudflare KV (`RATE_LIMIT_KV` namespace, 15 req/hr per IP)
-- **Vector Search & AI**: Cloudflare Vectorize (`demo-document-vectors`) & Anthropic Claude 3.5 Sonnet
+- **Vector Search & AI Vision**: Cloudflare Vectorize (`demo-document-vectors`), MiniMax M3 Vision & Anthropic Claude 3.5 Sonnet
 - **Test Frameworks**: Vitest (Unit/Integration), Playwright (E2E Multi-Device)
 
 ---

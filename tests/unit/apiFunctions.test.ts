@@ -70,6 +70,92 @@ describe('Cloudflare Functions - extract.ts', () => {
     const data = await response.json();
     expect(data.documentId).toBe('custom-llm-123');
   });
+
+  it('should process image extraction payload with MiniMax M3 vision content format', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          content: [
+            {
+              text: JSON.stringify({
+                documentId: 'image-extract-456',
+                headerFields: [{ id: 'h1', fieldName: 'Invoice Number', value: 'INV-IMG-001', confidence: 0.99 }],
+                lineItems: [],
+                totals: { subtotal: 100, taxRate: 0.2, taxAmount: 20, total: 120 },
+                validationResults: [],
+              }),
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+    vi.stubGlobal('fetch', mockFetch);
+
+    const sampleBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+    const request = new Request('http://localhost/api/extract', {
+      method: 'POST',
+      body: JSON.stringify({
+        image: sampleBase64,
+        mediaType: 'image/png',
+      }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    const env = {
+      LLM_API_KEY: 'test-minimax-key',
+      LLM_BASE_URL: 'https://api.minimaxi.com/anthropic/v1/messages',
+      LLM_MODEL_NAME: 'MiniMax-M3',
+    };
+
+    const response = await extractOnRequestPost({ request, env });
+    expect(response.status).toBe(200);
+
+    // Verify fetch call formatted content array with image node
+    expect(mockFetch).toHaveBeenCalledWith(
+      'https://api.minimaxi.com/anthropic/v1/messages',
+      expect.objectContaining({
+        method: 'POST',
+        body: expect.stringContaining('"type":"image"'),
+      })
+    );
+
+    const fetchBody = JSON.parse(mockFetch.mock.calls[0][1].body);
+    expect(fetchBody.model).toBe('MiniMax-M3');
+    expect(fetchBody.messages[0].content).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: 'text' }),
+        expect.objectContaining({
+          type: 'image',
+          source: {
+            type: 'base64',
+            media_type: 'image/png',
+            data: sampleBase64,
+          },
+        }),
+      ])
+    );
+
+    const data = await response.json();
+    expect(data.documentId).toBe('image-extract-456');
+  });
+
+  it('should fallback to mock extraction when image payload is provided without LLM_API_KEY', async () => {
+    const request = new Request('http://localhost/api/extract', {
+      method: 'POST',
+      body: JSON.stringify({
+        image: 'fake-base64-image-string',
+        mediaType: 'image/jpeg',
+      }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    const response = await extractOnRequestPost({ request, env: {} });
+    expect(response.status).toBe(200);
+    const data = await response.json();
+    expect(data.documentId).toContain('live-extract-');
+  });
 });
 
 describe('Cloudflare Functions - _middleware.ts', () => {

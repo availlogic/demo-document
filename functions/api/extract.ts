@@ -15,26 +15,31 @@ export async function onRequestPost(context: EventContext): Promise<Response> {
     const { request, env } = context;
 
     const body = await request.json().catch(() => null);
-    if (!body || typeof body.text !== 'string' || body.text.trim().length < 10) {
+    const hasText = body && typeof body.text === 'string' && body.text.trim().length >= 10;
+    const hasImage = body && typeof body.image === 'string' && body.image.trim().length > 0;
+
+    if (!body || (!hasText && !hasImage)) {
       return new Response(
         JSON.stringify({
           error: 'InvalidInput',
-          message: "The 'text' field is required and must contain between 10 and 10,000 characters.",
+          message: "Either 'text' (min 10 chars) or 'image' (base64 string) is required.",
         }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
-    const textInput = body.text.trim().slice(0, 10000);
+    const textInput = hasText ? body.text.trim().slice(0, 10000) : '';
+    const imageInput = hasImage ? body.image.trim() : null;
+    const mediaType = (body && typeof body.mediaType === 'string') ? body.mediaType.trim() : 'image/jpeg';
 
     const apiKey = env.LLM_API_KEY || env.ANTHROPIC_API_KEY;
 
     // If LLM API key is available, call LLM endpoint
     if (apiKey) {
       const baseUrl = env.LLM_BASE_URL || 'https://api.anthropic.com/v1/messages';
-      const modelName = env.LLM_MODEL_NAME || 'claude-3-5-sonnet-20241022';
+      const modelName = env.LLM_MODEL_NAME || 'MiniMax-M3';
 
-      const systemPrompt = `You are a precision financial document extraction engine. Extract structured metadata from the provided invoice text and return strictly valid JSON matching this schema:
+      const systemPrompt = `You are a precision financial document extraction engine. Extract structured metadata from the provided invoice document (text or image) and return strictly valid JSON matching this schema:
 {
   "documentId": "live-extract-timestamp",
   "headerFields": [
@@ -62,18 +67,41 @@ export async function onRequestPost(context: EventContext): Promise<Response> {
 }
 Return ONLY JSON without markdown block wrappers or extra commentary.`;
 
+      let userContent: any;
+      if (imageInput) {
+        // Strip data url prefix if present (e.g. data:image/png;base64,...)
+        const rawBase64 = imageInput.replace(/^data:image\/[a-zA-Z]+;base64,/, '');
+        userContent = [
+          {
+            type: 'text',
+            text: textInput ? `${textInput}\n\nPlease extract structured financial metadata from the invoice image.` : 'Please perform OCR and extract structured financial metadata from this invoice image.',
+          },
+          {
+            type: 'image',
+            source: {
+              type: 'base64',
+              media_type: mediaType,
+              data: rawBase64,
+            },
+          },
+        ];
+      } else {
+        userContent = textInput;
+      }
+
       const response = await fetch(baseUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'x-api-key': apiKey,
+          'Authorization': `Bearer ${apiKey}`,
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
           model: modelName,
           max_tokens: 2000,
           system: systemPrompt,
-          messages: [{ role: 'user', content: textInput }],
+          messages: [{ role: 'user', content: userContent }],
         }),
       });
 

@@ -7,14 +7,20 @@ export class RateLimitError extends Error {
   }
 }
 
-export async function extractFreeText(text: string): Promise<ExtractionResult> {
+export interface ExtractParams {
+  text?: string;
+  image?: string;
+  mediaType?: string;
+}
+
+export async function extractInvoiceData(params: ExtractParams): Promise<ExtractionResult> {
   const response = await fetch('/api/extract', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify(params),
   });
 
   if (response.status === 429) {
@@ -32,3 +38,8 @@ export async function extractFreeText(text: string): Promise<ExtractionResult> {
   const data: ExtractionResult = await response.json();
   return data;
 }
+
+export async function extractFreeText(text: string): Promise<ExtractionResult> {
+  return extractInvoiceData({ text });
+}
+
