@@ -136,7 +136,7 @@ npm run test:e2e
    - Build command: `npm run build`
    - Build output directory: `dist`
 3. Environment Variables:
-   - `ANTHROPIC_API_KEY`: Secrets key for Claude 3.5 Sonnet extractions.
+   - `LLM_API_KEY`: Secrets key for LLM extractions (e.g. Anthropic or MiniMax).
 4. Bindings:
    - KV Namespace: `RATE_LIMIT_KV`
    - Vectorize Index: `demo-document-vectors`

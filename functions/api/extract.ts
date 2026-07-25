@@ -1,4 +1,7 @@
 interface Env {
+  LLM_API_KEY?: string;
+  LLM_BASE_URL?: string;
+  LLM_MODEL_NAME?: string;
   ANTHROPIC_API_KEY?: string;
 }
 
@@ -24,8 +27,13 @@ export async function onRequestPost(context: EventContext): Promise<Response> {
 
     const textInput = body.text.trim().slice(0, 10000);
 
-    // If Anthropic API key is available, call Claude 3.5 Sonnet
-    if (env.ANTHROPIC_API_KEY) {
+    const apiKey = env.LLM_API_KEY || env.ANTHROPIC_API_KEY;
+
+    // If LLM API key is available, call LLM endpoint
+    if (apiKey) {
+      const baseUrl = env.LLM_BASE_URL || 'https://api.anthropic.com/v1/messages';
+      const modelName = env.LLM_MODEL_NAME || 'claude-3-5-sonnet-20241022';
+
       const systemPrompt = `You are a precision financial document extraction engine. Extract structured metadata from the provided invoice text and return strictly valid JSON matching this schema:
 {
   "documentId": "live-extract-timestamp",
@@ -54,15 +62,15 @@ export async function onRequestPost(context: EventContext): Promise<Response> {
 }
 Return ONLY JSON without markdown block wrappers or extra commentary.`;
 
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
+      const response = await fetch(baseUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-api-key': env.ANTHROPIC_API_KEY,
+          'x-api-key': apiKey,
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: 'claude-3-5-sonnet-20241022',
+          model: modelName,
           max_tokens: 2000,
           system: systemPrompt,
           messages: [{ role: 'user', content: textInput }],

@@ -5,6 +5,7 @@ interface EventContext {
       get: (key: string) => Promise<string | null>;
       put: (key: string, value: string, options?: { expirationTtl?: number }) => Promise<void>;
     };
+    RATE_LIMIT_MAX?: string;
   };
   next: () => Promise<Response>;
 }
@@ -39,12 +40,14 @@ export async function onRequest(context: EventContext): Promise<Response> {
       count = data.count || 0;
     }
 
-    if (count >= 15) {
+    const maxLimit = parseInt(env.RATE_LIMIT_MAX || '15', 10);
+
+    if (count >= maxLimit) {
       return new Response(
         JSON.stringify({
           error: 'RateLimitExceeded',
-          message: "You've reached the demo extraction limit (15 reqs/hr). Please try again later.",
-          limit: 15,
+          message: `You've reached the demo extraction limit (${maxLimit} reqs/hr). Please try again later.`,
+          limit: maxLimit,
           remaining: 0,
           resetInSeconds: 3600,
         }),
@@ -53,7 +56,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
           headers: {
             'Content-Type': 'application/json',
             'Retry-After': '3600',
-            'X-RateLimit-Limit': '15',
+            'X-RateLimit-Limit': maxLimit.toString(),
             'X-RateLimit-Remaining': '0',
           },
         }

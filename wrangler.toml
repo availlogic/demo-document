@@ -1,11 +1,11 @@
-name = "document-availlogic-demo"
+name = "demo-document"
 pages_build_output_dir = "dist"
-compatibility_date = "2024-08-01"
 
-kv_namespaces = [
-  { binding = "RATE_LIMIT_KV", id = "demo_rate_limit_kv_id" }
-]
+[vars]
+LLM_BASE_URL = "https://api.minimaxi.com/anthropic/v1/messages"
+LLM_MODEL_NAME = "MiniMax-M3"
+RATE_LIMIT_MAX = "10"
 
-[[vectorize]]
-binding = "VECTORIZE_INDEX"
-index_name = "demo-document-vectors"
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "8d5398f33a804ef49ca493b7035b2de4"
