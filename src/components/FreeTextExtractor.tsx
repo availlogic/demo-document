@@ -201,7 +201,7 @@ export const FreeTextExtractor: React.FC = () => {
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               AI Invoice Extraction Sandbox
               <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                MiniMax M3 Vision & Claude 3.5
+                Multi-Modal LLM Engine
               </span>
             </h2>
             <p className="text-xs text-slate-500">
