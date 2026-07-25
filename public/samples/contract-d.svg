@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1100" width="800" height="1100" style="background:#ffffff; font-family: Inter, Arial, sans-serif;">
+  <!-- Header Background -->
+  <rect x="0" y="0" width="800" height="120" fill="#7C3AED" />
+  <text x="40" y="65" fill="#FFFFFF" font-size="28" font-weight="bold">CREATIVE DESIGN STUDIO</text>
+  <text x="40" y="90" fill="#DDD6FE" font-size="14">Brand Identity, UX Design &amp; Digital Media</text>
+  
+  <text x="760" y="65" fill="#FFFFFF" font-size="32" font-weight="bold" text-anchor="end">INVOICE</text>
+
+  <!-- Vendor Details -->
+  <g transform="translate(40, 150)">
+    <text x="0" y="0" fill="#64748B" font-size="12" font-weight="bold">FROM:</text>
+    <text x="0" y="20" fill="#0F172A" font-size="14" font-weight="bold">Creative Design Studio</text>
+    <text x="0" y="40" fill="#334155" font-size="13">45 Design Quarter, Soho</text>
+    <text x="0" y="60" fill="#334155" font-size="13">London, W1D 3NE, UK</text>
+  </g>
+
+  <!-- Customer Details -->
+  <g transform="translate(40, 270)">
+    <text x="0" y="0" fill="#64748B" font-size="12" font-weight="bold">BILLED TO:</text>
+    <text x="0" y="20" fill="#0F172A" font-size="14" font-weight="bold">AvailLogic Marketing Dept</text>
+    <text x="0" y="40" fill="#334155" font-size="13">77 Silicon Roundabout</text>
+    <text x="0" y="60" fill="#334155" font-size="13">London, EC2A 4NE, UK</text>
+  </g>
+
+  <!-- Invoice Meta Metadata Table -->
+  <g transform="translate(440, 150)">
+    <rect x="0" y="0" width="320" height="170" fill="#F5F3FF" rx="8" stroke="#DDD6FE" />
+    <text x="20" y="30" fill="#6D28D9" font-size="12" font-weight="bold">Invoice Number:</text>
+    <text x="300" y="30" fill="#0F172A" font-size="14" font-weight="bold" text-anchor="end">INV-2026-ERR</text>
+    
+    <text x="20" y="65" fill="#6D28D9" font-size="12">Invoice Date:</text>
+    <text x="300" y="65" fill="#0F172A" font-size="13" text-anchor="end">2026-07-20</text>
+    
+    <text x="20" y="100" fill="#6D28D9" font-size="12">Payment Due Date:</text>
+    <text x="300" y="100" fill="#0F172A" font-size="13" text-anchor="end">2026-08-20</text>
+
+    <text x="20" y="135" fill="#6D28D9" font-size="12">Currency / Terms:</text>
+    <text x="300" y="135" fill="#0F172A" font-size="13" font-weight="bold" text-anchor="end">GBP (£) / Net 30</text>
+  </g>
+
+  <!-- Line Items Table Header -->
+  <g transform="translate(40, 410)">
+    <rect x="0" y="0" width="720" height="40" fill="#F3E8FF" rx="4" />
+    <text x="15" y="25" fill="#6D28D9" font-size="12" font-weight="bold">DESCRIPTION</text>
+    <text x="450" y="25" fill="#6D28D9" font-size="12" font-weight="bold" text-anchor="end">QTY</text>
+    <text x="580" y="25" fill="#6D28D9" font-size="12" font-weight="bold" text-anchor="end">UNIT PRICE</text>
+    <text x="705" y="25" fill="#6D28D9" font-size="12" font-weight="bold" text-anchor="end">AMOUNT</text>
+  </g>
+
+  <!-- Line Item Row 1 -->
+  <g transform="translate(40, 470)">
+    <text x="15" y="0" fill="#0F172A" font-size="13" font-weight="500">Brand Identity &amp; Vector Assets Design</text>
+    <text x="450" y="0" fill="#334155" font-size="13" text-anchor="end">1</text>
+    <text x="580" y="0" fill="#334155" font-size="13" text-anchor="end">£2,000.00</text>
+    <text x="705" y="0" fill="#0F172A" font-size="13" font-weight="bold" text-anchor="end">£2,000.00</text>
+    <line x1="0" y1="20" x2="720" y2="20" stroke="#F3E8FF" stroke-width="1" />
+  </g>
+
+  <!-- Line Item Row 2 -->
+  <g transform="translate(40, 520)">
+    <text x="15" y="0" fill="#0F172A" font-size="13" font-weight="500">UI/UX Mockups &amp; Interactive Prototypes</text>
+    <text x="450" y="0" fill="#334155" font-size="13" text-anchor="end">1</text>
+    <text x="580" y="0" fill="#334155" font-size="13" text-anchor="end">£750.00</text>
+    <text x="705" y="0" fill="#0F172A" font-size="13" font-weight="bold" text-anchor="end">£750.00</text>
+    <line x1="0" y1="20" x2="720" y2="20" stroke="#DDD6FE" stroke-width="1" />
+  </g>
+
+  <!-- Financial Totals Section (WITH ERRORS: Subtotal says £2,000 instead of £2,750) -->
+  <g transform="translate(400, 610)">
+    <text x="200" y="0" fill="#64748B" font-size="13" text-anchor="end">Subtotal (Vendor Error):</text>
+    <text x="360" y="0" fill="#DC2626" font-size="14" font-weight="bold" text-anchor="end">£2,000.00</text>
+
+    <text x="200" y="35" fill="#64748B" font-size="13" text-anchor="end">VAT (20% of Subtotal):</text>
+    <text x="360" y="35" fill="#0F172A" font-size="14" font-weight="600" text-anchor="end">£400.00</text>
+
+    <line x1="120" y1="50" x2="360" y2="50" stroke="#CBD5E1" stroke-width="1" />
+
+    <text x="200" y="80" fill="#0F172A" font-size="16" font-weight="bold" text-anchor="end">TOTAL DUE:</text>
+    <text x="360" y="80" fill="#7C3AED" font-size="20" font-weight="bold" text-anchor="end">£2,400.00</text>
+  </g>
+</svg>

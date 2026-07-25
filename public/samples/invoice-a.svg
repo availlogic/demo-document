@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1100" width="800" height="1100" style="background:#ffffff; font-family: Inter, Arial, sans-serif;">
+  <!-- Header Background -->
+  <rect x="0" y="0" width="800" height="120" fill="#1E293B" />
+  <text x="40" y="65" fill="#FFFFFF" font-size="28" font-weight="bold">APEX SYSTEMS LTD</text>
+  <text x="40" y="90" fill="#94A3B8" font-size="14">Enterprise Cloud & IT Solutions</text>
+  
+  <text x="760" y="65" fill="#FFFFFF" font-size="32" font-weight="bold" text-anchor="end">INVOICE</text>
+
+  <!-- Vendor Details -->
+  <g transform="translate(40, 150)">
+    <text x="0" y="0" fill="#64748B" font-size="12" font-weight="bold">FROM:</text>
+    <text x="0" y="20" fill="#0F172A" font-size="14" font-weight="bold">Apex Systems Ltd</text>
+    <text x="0" y="40" fill="#334155" font-size="13">123 Innovation Way</text>
+    <text x="0" y="60" fill="#334155" font-size="13">London, EC1A 1BB, UK</text>
+    <text x="0" y="80" fill="#334155" font-size="13">VAT Reg: GB 992 8471 02</text>
+  </g>
+
+  <!-- Customer Details -->
+  <g transform="translate(40, 270)">
+    <text x="0" y="0" fill="#64748B" font-size="12" font-weight="bold">BILLED TO:</text>
+    <text x="0" y="20" fill="#0F172A" font-size="14" font-weight="bold">AvailLogic Technologies UK Ltd</text>
+    <text x="0" y="40" fill="#334155" font-size="13">77 Silicon Roundabout</text>
+    <text x="0" y="60" fill="#334155" font-size="13">London, EC2A 4NE, UK</text>
+  </g>
+
+  <!-- Invoice Meta Metadata Table -->
+  <g transform="translate(440, 150)">
+    <rect x="0" y="0" width="320" height="170" fill="#F8FAFC" rx="8" stroke="#E2E8F0" />
+    <text x="20" y="30" fill="#64748B" font-size="12">Invoice Number:</text>
+    <text x="300" y="30" fill="#0F172A" font-size="14" font-weight="bold" text-anchor="end">INV-2026-0847</text>
+    
+    <text x="20" y="65" fill="#64748B" font-size="12">Invoice Date:</text>
+    <text x="300" y="65" fill="#0F172A" font-size="13" text-anchor="end">15 July 2026</text>
+    
+    <text x="20" y="100" fill="#64748B" font-size="12">Payment Due Date:</text>
+    <text x="300" y="100" fill="#0F172A" font-size="13" text-anchor="end">15 August 2026</text>
+
+    <text x="20" y="135" fill="#64748B" font-size="12">Currency / Terms:</text>
+    <text x="300" y="135" fill="#0F172A" font-size="13" font-weight="bold" text-anchor="end">GBP (£) / Net 30</text>
+  </g>
+
+  <!-- Line Items Table Header -->
+  <g transform="translate(40, 410)">
+    <rect x="0" y="0" width="720" height="40" fill="#F1F5F9" rx="4" />
+    <text x="15" y="25" fill="#475569" font-size="12" font-weight="bold">DESCRIPTION</text>
+    <text x="450" y="25" fill="#475569" font-size="12" font-weight="bold" text-anchor="end">QTY</text>
+    <text x="580" y="25" fill="#475569" font-size="12" font-weight="bold" text-anchor="end">UNIT PRICE</text>
+    <text x="705" y="25" fill="#475569" font-size="12" font-weight="bold" text-anchor="end">AMOUNT</text>
+  </g>
+
+  <!-- Line Item Row 1 -->
+  <g transform="translate(40, 470)">
+    <text x="15" y="0" fill="#0F172A" font-size="13" font-weight="500">Enterprise Cloud Server Infrastructure Maintenance</text>
+    <text x="450" y="0" fill="#334155" font-size="13" text-anchor="end">2</text>
+    <text x="580" y="0" fill="#334155" font-size="13" text-anchor="end">£800.00</text>
+    <text x="705" y="0" fill="#0F172A" font-size="13" font-weight="bold" text-anchor="end">£1,600.00</text>
+    <line x1="0" y1="20" x2="720" y2="20" stroke="#F1F5F9" stroke-width="1" />
+  </g>
+
+  <!-- Line Item Row 2 -->
+  <g transform="translate(40, 520)">
+    <text x="15" y="0" fill="#0F172A" font-size="13" font-weight="500">SSL Certificate Auto-Renewal (Wildcard Domain)</text>
+    <text x="450" y="0" fill="#334155" font-size="13" text-anchor="end">1</text>
+    <text x="580" y="0" fill="#334155" font-size="13" text-anchor="end">£150.00</text>
+    <text x="705" y="0" fill="#0F172A" font-size="13" font-weight="bold" text-anchor="end">£150.00</text>
+    <line x1="0" y1="20" x2="720" y2="20" stroke="#E2E8F0" stroke-width="1" />
+  </g>
+
+  <!-- Financial Totals Section -->
+  <g transform="translate(400, 610)">
+    <text x="200" y="0" fill="#64748B" font-size="13" text-anchor="end">Subtotal:</text>
+    <text x="360" y="0" fill="#0F172A" font-size="14" font-weight="600" text-anchor="end">£1,750.00</text>
+
+    <text x="200" y="35" fill="#64748B" font-size="13" text-anchor="end">VAT (20%):</text>
+    <text x="360" y="35" fill="#0F172A" font-size="14" font-weight="600" text-anchor="end">£350.00</text>
+
+    <line x1="120" y1="50" x2="360" y2="50" stroke="#CBD5E1" stroke-width="1" />
+
+    <text x="200" y="80" fill="#0F172A" font-size="16" font-weight="bold" text-anchor="end">TOTAL DUE:</text>
+    <text x="360" y="80" fill="#2563EB" font-size="20" font-weight="bold" text-anchor="end">£2,100.00</text>
+  </g>
+
+  <!-- Footer -->
+  <g transform="translate(40, 1000)">
+    <line x1="0" y1="0" x2="720" y2="0" stroke="#E2E8F0" stroke-width="1" />
+    <text x="360" y="30" fill="#94A3B8" font-size="12" text-anchor="middle">Thank you for your business! Please send payments to Barclays Bank, Sort Code: 20-00-00, Account: 88273619</text>
+  </g>
+</svg>

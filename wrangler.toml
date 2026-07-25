@@ -1,0 +1,11 @@
+name = "document-availlogic-demo"
+pages_build_output_dir = "dist"
+compatibility_date = "2024-08-01"
+
+kv_namespaces = [
+  { binding = "RATE_LIMIT_KV", id = "demo_rate_limit_kv_id" }
+]
+
+[[vectorize]]
+binding = "VECTORIZE_INDEX"
+index_name = "demo-document-vectors"

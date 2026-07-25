@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1100" width="800" height="1100" style="background:#ffffff; font-family: Inter, Arial, sans-serif;">
+  <!-- Header -->
+  <rect x="0" y="0" width="800" height="110" fill="#0F766E" />
+  <text x="40" y="60" fill="#FFFFFF" font-size="26" font-weight="bold">SHANGHAI ELECTRONICS CO., LTD</text>
+  <text x="40" y="85" fill="#CCFBF1" font-size="13">High-Tech Industrial Components &amp; Hardware</text>
+  
+  <text x="760" y="65" fill="#FFFFFF" font-size="28" font-weight="bold" text-anchor="end">PURCHASE ORDER</text>
+
+  <!-- Vendor / Supplier Details -->
+  <g transform="translate(40, 140)">
+    <text x="0" y="0" fill="#0D9488" font-size="12" font-weight="bold">SUPPLIER:</text>
+    <text x="0" y="20" fill="#0F172A" font-size="14" font-weight="bold">Shanghai Electronics Co., Ltd</text>
+    <text x="0" y="40" fill="#334155" font-size="13">88 Zhangjiang Hi-Tech Park</text>
+    <text x="0" y="60" fill="#334155" font-size="13">Shanghai, China</text>
+  </g>
+
+  <!-- Buyer Details -->
+  <g transform="translate(40, 240)">
+    <text x="0" y="0" fill="#0D9488" font-size="12" font-weight="bold">BUYER / SHIP TO:</text>
+    <text x="0" y="20" fill="#0F172A" font-size="14" font-weight="bold">AvailLogic Global Hardware Logistics</text>
+    <text x="0" y="40" fill="#334155" font-size="13">100 Tech Freight Hub, Dock 4</text>
+    <text x="0" y="60" fill="#334155" font-size="13">San Francisco, CA 94107, USA</text>
+  </g>
+
+  <!-- PO Meta Table -->
+  <g transform="translate(440, 140)">
+    <rect x="0" y="0" width="320" height="150" fill="#F0FDFA" rx="8" stroke="#CCFBF1" />
+    <text x="20" y="30" fill="#0D9488" font-size="12" font-weight="bold">PO Number:</text>
+    <text x="300" y="30" fill="#0F172A" font-size="14" font-weight="bold" text-anchor="end">PO-2026-SH-992</text>
+    
+    <text x="20" y="65" fill="#0D9488" font-size="12">PO Issuance Date:</text>
+    <text x="300" y="65" fill="#0F172A" font-size="13" text-anchor="end">2026-07-10</text>
+    
+    <text x="20" y="100" fill="#0D9488" font-size="12">Currency:</text>
+    <text x="300" y="100" fill="#0F172A" font-size="13" font-weight="bold" text-anchor="end">USD ($)</text>
+  </g>
+
+  <!-- Line Items Header -->
+  <g transform="translate(40, 390)">
+    <rect x="0" y="0" width="720" height="40" fill="#E6FFFA" rx="4" />
+    <text x="15" y="25" fill="#0F766E" font-size="12" font-weight="bold">ITEM DESCRIPTION</text>
+    <text x="450" y="25" fill="#0F766E" font-size="12" font-weight="bold" text-anchor="end">QTY</text>
+    <text x="580" y="25" fill="#0F766E" font-size="12" font-weight="bold" text-anchor="end">UNIT PRICE</text>
+    <text x="705" y="25" fill="#0F766E" font-size="12" font-weight="bold" text-anchor="end">AMOUNT</text>
+  </g>
+
+  <!-- Row 1 -->
+  <g transform="translate(40, 450)">
+    <text x="15" y="0" fill="#0F172A" font-size="13" font-weight="500">ARM64 Industrial IoT Sensor Module Kit</text>
+    <text x="450" y="0" fill="#334155" font-size="13" text-anchor="end">50</text>
+    <text x="580" y="0" fill="#334155" font-size="13" text-anchor="end">$120.00</text>
+    <text x="705" y="0" fill="#0F172A" font-size="13" font-weight="bold" text-anchor="end">$6,000.00</text>
+    <line x1="0" y1="20" x2="720" y2="20" stroke="#F0FDFA" stroke-width="1" />
+  </g>
+
+  <!-- Row 2 -->
+  <g transform="translate(40, 500)">
+    <text x="15" y="0" fill="#0F172A" font-size="13" font-weight="500">High-Gain Antennas &amp; RF Cable Assemblies</text>
+    <text x="450" y="0" fill="#334155" font-size="13" text-anchor="end">100</text>
+    <text x="580" y="0" fill="#334155" font-size="13" text-anchor="end">$15.00</text>
+    <text x="705" y="0" fill="#0F172A" font-size="13" font-weight="bold" text-anchor="end">$1,500.00</text>
+    <line x1="0" y1="20" x2="720" y2="20" stroke="#CCFBF1" stroke-width="1" />
+  </g>
+
+  <!-- Financial Totals -->
+  <g transform="translate(400, 580)">
+    <text x="200" y="0" fill="#64748B" font-size="13" text-anchor="end">Subtotal:</text>
+    <text x="360" y="0" fill="#0F172A" font-size="14" font-weight="600" text-anchor="end">$7,500.00</text>
+
+    <text x="200" y="35" fill="#64748B" font-size="13" text-anchor="end">Tax (Export Exempt):</text>
+    <text x="360" y="35" fill="#0F172A" font-size="14" font-weight="600" text-anchor="end">$0.00</text>
+
+    <line x1="120" y1="50" x2="360" y2="50" stroke="#CBD5E1" stroke-width="1" />
+
+    <text x="200" y="80" fill="#0F172A" font-size="16" font-weight="bold" text-anchor="end">GRAND TOTAL:</text>
+    <text x="360" y="80" fill="#0D9488" font-size="20" font-weight="bold" text-anchor="end">$7,500.00</text>
+  </g>
+</svg>
