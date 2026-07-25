@@ -2,7 +2,7 @@
   <!-- Header Background -->
   <rect x="0" y="0" width="800" height="120" fill="#1E293B" />
   <text x="40" y="65" fill="#FFFFFF" font-size="28" font-weight="bold">APEX SYSTEMS LTD</text>
-  <text x="40" y="90" fill="#94A3B8" font-size="14">Enterprise Cloud & IT Solutions</text>
+  <text x="40" y="90" fill="#94A3B8" font-size="14">Enterprise Cloud &amp; IT Solutions</text>
   
   <text x="760" y="65" fill="#FFFFFF" font-size="32" font-weight="bold" text-anchor="end">INVOICE</text>
 

@@ -48,4 +48,19 @@ describe('Sample Data Integrity', () => {
     expect(failedCheck).toBeDefined();
     expect(failedCheck?.details).toContain('Expected 2,750.00, found 2,000.00');
   });
+
+  it('should have valid XML syntax in all SVG sample document files', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const parser = new DOMParser();
+
+    SAMPLE_DOCUMENTS.forEach((doc) => {
+      const filePath = path.resolve(__dirname, '../../public', doc.imagePath.replace(/^\//, ''));
+      const svgContent = fs.readFileSync(filePath, 'utf-8');
+      const xmlDoc = parser.parseFromString(svgContent, 'image/svg+xml');
+      const parserError = xmlDoc.querySelector('parsererror');
+      
+      expect(parserError, `SVG file at ${doc.imagePath} contains XML parsing errors: ${parserError?.textContent}`).toBeNull();
+    });
+  });
 });
