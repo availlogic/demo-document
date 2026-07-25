@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { BoundingBox as BoundingBoxType, SampleDocument } from '../types';
 import { BoundingBox } from './BoundingBox';
 import { Loader2, ZoomIn, Info } from 'lucide-react';
+
+const FALLBACK_SVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1100" width="800" height="1100" style="background:%23f8fafc;"><rect width="800" height="1100" fill="%23f8fafc"/><text x="400" y="550" font-family="sans-serif" font-size="24" fill="%2364748b" text-anchor="middle">Sample Document Image</text></svg>`;
 
 interface DocumentViewerProps {
   sample: SampleDocument;
@@ -16,6 +18,15 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   hoveredFieldId,
   isLoading,
 }) => {
+  const [hasImageError, setHasImageError] = useState(false);
+
+  // Reset image error state when sample changes
+  useEffect(() => {
+    setHasImageError(false);
+  }, [sample.id]);
+
+  const imageSrc = hasImageError ? FALLBACK_SVG : sample.imagePath;
+
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-full">
       {/* Header Bar */}
@@ -35,8 +46,9 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
         <div className="relative max-w-full inline-block rounded border border-slate-300 bg-white shadow-md">
           {/* Base Document Image */}
           <img
-            src={sample.imagePath}
+            src={imageSrc}
             alt={sample.title}
+            onError={() => setHasImageError(true)}
             className="w-full h-auto max-h-[750px] object-contain block rounded"
           />
 

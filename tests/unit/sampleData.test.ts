@@ -55,11 +55,14 @@ describe('Sample Data Integrity', () => {
     const parser = new DOMParser();
 
     SAMPLE_DOCUMENTS.forEach((doc) => {
-      const filePath = path.resolve(__dirname, '../../public', doc.imagePath.replace(/^\//, ''));
+      const relPath = doc.imagePath.startsWith('/src/')
+        ? '../../' + doc.imagePath.replace(/^\//, '')
+        : '../../public' + (doc.imagePath.startsWith('/') ? doc.imagePath : '/' + doc.imagePath);
+      const filePath = path.resolve(__dirname, relPath);
       const svgContent = fs.readFileSync(filePath, 'utf-8');
       const xmlDoc = parser.parseFromString(svgContent, 'image/svg+xml');
       const parserError = xmlDoc.querySelector('parsererror');
-      
+
       expect(parserError, `SVG file at ${doc.imagePath} contains XML parsing errors: ${parserError?.textContent}`).toBeNull();
     });
   });

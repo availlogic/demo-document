@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1100" width="800" height="1100" style="background:#F8FAFC; font-family: 'JetBrains Mono', Courier, monospace;">
+  <!-- Receipt Paper Container -->
+  <g transform="translate(150, 40)">
+    <rect x="0" y="0" width="500" height="980" fill="#FFFFFF" rx="4" stroke="#CBD5E1" stroke-width="1" />
+    
+    <!-- Receipt Header -->
+    <text x="250" y="60" fill="#0F172A" font-size="22" font-weight="bold" text-anchor="middle">COFFEEBEAN EXPRESS</text>
+    <text x="250" y="85" fill="#475569" font-size="12" text-anchor="middle">Terminal 5, Heathrow Airport, London</text>
+    <text x="250" y="105" fill="#475569" font-size="12" text-anchor="middle">VAT ID: GB 112 990 441</text>
+    <text x="250" y="125" fill="#475569" font-size="12" text-anchor="middle">--------------------------------------</text>
+
+    <!-- Meta Details -->
+    <text x="40" y="155" fill="#334155" font-size="13">RECEIPT #: REC-908234</text>
+    <text x="40" y="180" fill="#334155" font-size="13">DATE: 2026-07-24 14:32</text>
+    <text x="40" y="205" fill="#334155" font-size="13">CLERK: #12 (SARAH)</text>
+    <text x="250" y="235" fill="#475569" font-size="12" text-anchor="middle">--------------------------------------</text>
+
+    <!-- Line Items -->
+    <g transform="translate(40, 270)">
+      <text x="0" y="0" fill="#0F172A" font-size="13">2x Artisanal Flat White (Lg)</text>
+      <text x="420" y="0" fill="#0F172A" font-size="13" text-anchor="end">£9.00</text>
+      <text x="20" y="20" fill="#64748B" font-size="11">@ £4.50 ea</text>
+    </g>
+
+    <g transform="translate(40, 320)">
+      <text x="0" y="0" fill="#0F172A" font-size="13">2x Almond Croissant</text>
+      <text x="420" y="0" fill="#0F172A" font-size="13" text-anchor="end">£7.00</text>
+      <text x="20" y="20" fill="#64748B" font-size="11">@ £3.50 ea</text>
+    </g>
+
+    <g transform="translate(40, 370)">
+      <text x="0" y="0" fill="#0F172A" font-size="13">1x Sparkling Mineral Water 500ml</text>
+      <text x="420" y="0" fill="#0F172A" font-size="13" text-anchor="end">£2.50</text>
+      <text x="20" y="20" fill="#64748B" font-size="11">@ £2.50 ea</text>
+    </g>
+
+    <text x="250" y="440" fill="#475569" font-size="12" text-anchor="middle">--------------------------------------</text>
+
+    <!-- Totals -->
+    <g transform="translate(40, 480)">
+      <text x="0" y="0" fill="#334155" font-size="13">SUBTOTAL:</text>
+      <text x="420" y="0" fill="#334155" font-size="13" text-anchor="end">£18.50</text>
+
+      <text x="0" y="30" fill="#334155" font-size="13">VAT (20%):</text>
+      <text x="420" y="30" fill="#334155" font-size="13" text-anchor="end">£3.70</text>
+
+      <text x="210" y="70" fill="#475569" font-size="12" text-anchor="middle">======================================</text>
+
+      <text x="0" y="110" fill="#0F172A" font-size="16" font-weight="bold">TOTAL PAID:</text>
+      <text x="420" y="110" fill="#2563EB" font-size="18" font-weight="bold" text-anchor="end">£22.20</text>
+    </g>
+
+    <!-- Footer barcode simulation -->
+    <g transform="translate(100, 750)">
+      <rect x="0" y="0" width="300" height="60" fill="#0F172A" />
+      <text x="150" y="85" fill="#64748B" font-size="11" text-anchor="middle">*REC-908234-2026*</text>
+      <text x="150" y="110" fill="#94A3B8" font-size="11" text-anchor="middle">HAVE A GREAT DAY!</text>
+    </g>
+  </g>
+</svg>
