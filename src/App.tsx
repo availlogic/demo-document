@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useIframeAutoHeight } from './hooks/useIframeAutoHeight';
 import { SAMPLE_DOCUMENTS } from './data/sampleDocuments';
 import { SAMPLE_EXTRACTIONS } from './data/sampleExtractions';
 import { SAMPLE_BOUNDING_BOXES } from './data/sampleBoundingBoxes';
@@ -12,6 +13,9 @@ import { ExtractionPanel } from './components/ExtractionPanel';
 import { FreeTextExtractor } from './components/FreeTextExtractor';
 
 export function App() {
+  // 启用 iframe 高度自适应通信
+  useIframeAutoHeight();
+
   const [selectedSample, setSelectedSample] = useState<SampleDocument>(SAMPLE_DOCUMENTS[0]);
   const [currentExtraction, setCurrentExtraction] = useState<ExtractionResult>(
     SAMPLE_EXTRACTIONS[SAMPLE_DOCUMENTS[0].id]

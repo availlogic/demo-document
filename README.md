@@ -141,6 +141,11 @@ npm run test:e2e
    - KV Namespace: `RATE_LIMIT_KV`
    - Vectorize Index: `demo-document-vectors`
 
+### Cloudflare Pages Routing Configuration (`_routes.json`)
+The project includes `public/_routes.json` which is automatically copied to `dist/_routes.json` during build. This configuration ensures:
+- Only `/api/*` endpoint requests trigger Cloudflare Pages Functions (`functions/api/extract.ts`).
+- All static assets (`/assets/*`, `/*.*`) are excluded from functions invocation and served directly via Cloudflare CDN edge nodes with optimal MIME types.
+
 Alternatively, deploy using Wrangler CLI:
 ```bash
 npx wrangler pages deploy dist --project-name=document-availlogic-demo
