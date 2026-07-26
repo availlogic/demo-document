@@ -156,25 +156,30 @@ export const SAMPLE_DOCUMENTS: SampleDocument[] = [
 
 ## 4. Cloudflare KV Storage Schema (`RATE_LIMIT_KV`)
 
-Used by `functions/api/_middleware.ts` for tracking client IP rate limits.
+Used by `functions/api/_middleware.ts` for tracking client IP rate limits using a Sliding Window Log algorithm.
 
 ### 4.1 Key Naming Convention
-`ratelimit:{client_ip}:{hour_timestamp}`
+`rate:{client_ip}`
 
-- `client_ip`: Client IPv4 or IPv6 address (e.g., `203.0.113.195` or `2001:db8::1`).
-- `hour_timestamp`: Epoch hour integer (`Math.floor(Date.now() / 3600000)`).
+- `client_ip`: Client IPv4 or IPv6 address extracted exclusively from `CF-Connecting-IP` header (e.g., `203.0.113.195` or `2001:db8::1`).
 
 ### 4.2 Value Payload Structure
+JSON array containing millisecond timestamps of recent requests within the sliding 1-hour window:
 ```json
-{
-  "count": 12,
-  "firstRequestTimestamp": 1721865000000,
-  "lastRequestTimestamp": 1721867400000
-}
+[
+  1721865000000,
+  1721867400000
+]
 ```
 
-### 4.3 Expiration Policy
-Every key is saved with an explicit Time-To-Live (TTL) of **3600 seconds (1 hour)**, after which Cloudflare automatically purges the entry.
+### 4.3 Cleanup & Expiration Policy
+- **Sliding Window Filtering**: On every request, timestamps older than 1 hour (`now - ts >= 3600000ms`) are filtered out. This per-request filtering is the sole mechanism for purging expired entries from the array.
+- **Key TTL (`expirationTtl: 3600`)**: Controls overall KV key lifespan for inactive IPs (key auto-deleted if no requests occur for 3600 seconds). TTL does NOT clean individual array elements.
+
+### 4.4 Known Trade-Offs
+1. **Eventual Consistency**: Cloudflare KV writes propagate to global edge nodes within tens of seconds. Concurrent requests to different edge nodes may briefly execute under separate counts.
+2. **Non-atomic Read-Modify-Write**: Rapid concurrent requests from the same IP may read the same timestamp array before writeback.
+These trade-offs are accepted for edge rate-limiting and anti-abuse protection without requiring Durable Objects.
 
 ---
 

@@ -21,31 +21,27 @@ Static pre-computed sample documents are served client-side from static JSON bun
 ### 2.1 Middleware Execution (`functions/api/_middleware.ts`)
 All requests targeting `/api/*` pass through the Cloudflare Pages Functions middleware.
 
-- **Rate Limit Key**: `ratelimit:{client_ip}:{hour_timestamp}`
-- **Rate Limit Window**: 1 hour (3600 seconds) rolling window.
-- **Maximum Limit**: `15` requests per hour per client IP address (enforced via `RATE_LIMIT_KV`).
-- **IP Detection Priority**:
-  1. `CF-Connecting-IP` HTTP Request Header
-  2. `X-Forwarded-For` HTTP Request Header (first IP)
-  3. Client socket address fallback
+- **Rate Limit Key**: `rate:{client_ip}`
+- **Rate Limit Window**: 1 hour (3600000 ms) sliding window.
+- **Maximum Limit**: Configurable via `RATE_LIMIT_MAX` environment variable (defaults to `10` requests per hour per client IP, enforced via `RATE_LIMIT_KV`).
+- **IP Detection**: Exclusively reads `CF-Connecting-IP` HTTP request header (fallback to `127.0.0.1` if absent). `X-Forwarded-For` is explicitly ignored to prevent IP spoofing.
 
 ### 2.2 Rate Limit Exceeded Response (`HTTP 429`)
-If the client IP exceeds 15 requests in the current hour window, the middleware immediately aborts processing and returns HTTP 429:
+If active requests in the sliding 1-hour window reach or exceed `RATE_LIMIT_MAX`, the middleware immediately aborts processing and returns HTTP 429:
 
 ```http
 HTTP/1.1 429 Too Many Requests
 Content-Type: application/json
-Retry-After: 3600
-X-RateLimit-Limit: 15
+Retry-After: 1850
+X-RateLimit-Limit: 10
 X-RateLimit-Remaining: 0
-X-RateLimit-Reset: 1721865600
 
 {
   "error": "RateLimitExceeded",
-  "message": "You've reached the demo extraction limit (15 reqs/hr). Please try again later.",
-  "limit": 15,
+  "message": "You've reached the demo extraction limit (10 reqs/hr). Please try again later.",
+  "limit": 10,
   "remaining": 0,
-  "resetInSeconds": 3600
+  "resetInSeconds": 1850
 }
 ```
 

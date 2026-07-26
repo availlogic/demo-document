@@ -19,43 +19,44 @@ export async function onRequest(context: EventContext): Promise<Response> {
     return next();
   }
 
-  // Detect IP
-  const cfIp = request.headers.get('CF-Connecting-IP');
-  const xForwarded = request.headers.get('X-Forwarded-For');
-  const clientIp = cfIp || (xForwarded ? xForwarded.split(',')[0].trim() : '127.0.0.1');
+  // Obtain client IP using CF-Connecting-IP (do NOT use X-Forwarded-For to prevent IP spoofing)
+  const clientIp = request.headers.get('CF-Connecting-IP') || '127.0.0.1';
 
   // If KV is not bound (e.g. local dev without KV), allow request
   if (!env.RATE_LIMIT_KV) {
     return next();
   }
 
-  const hourTimestamp = Math.floor(Date.now() / 3600000);
-  const kvKey = `ratelimit:${clientIp}:${hourTimestamp}`;
+  const kvKey = `rate:${clientIp}`;
+  const now = Date.now();
+  const WINDOW_MS = 60 * 60 * 1000; // 1-hour sliding window (3600000 ms)
+  const maxLimit = parseInt(env.RATE_LIMIT_MAX || '10', 10);
 
   try {
     const rawVal = await env.RATE_LIMIT_KV.get(kvKey);
-    let count = 0;
-    if (rawVal) {
-      const data = JSON.parse(rawVal);
-      count = data.count || 0;
-    }
+    let timestamps: number[] = rawVal ? JSON.parse(rawVal) : [];
 
-    const maxLimit = parseInt(env.RATE_LIMIT_MAX || '15', 10);
+    // Core cleanup logic: Filter out timestamps older than the sliding 1-hour window.
+    // This per-request filtering is the sole mechanism for purging expired timestamps from the array.
+    timestamps = timestamps.filter((ts) => now - ts < WINDOW_MS);
 
-    if (count >= maxLimit) {
+    if (timestamps.length >= maxLimit) {
+      // Calculate dynamic Retry-After seconds based on the earliest timestamp in the window
+      const retryAfter = Math.ceil((WINDOW_MS - (now - timestamps[0])) / 1000);
+
       return new Response(
         JSON.stringify({
           error: 'RateLimitExceeded',
           message: `You've reached the demo extraction limit (${maxLimit} reqs/hr). Please try again later.`,
           limit: maxLimit,
           remaining: 0,
-          resetInSeconds: 3600,
+          resetInSeconds: retryAfter,
         }),
         {
           status: 429,
           headers: {
             'Content-Type': 'application/json',
-            'Retry-After': '3600',
+            'Retry-After': String(retryAfter),
             'X-RateLimit-Limit': maxLimit.toString(),
             'X-RateLimit-Remaining': '0',
           },
@@ -63,19 +64,19 @@ export async function onRequest(context: EventContext): Promise<Response> {
       );
     }
 
-    // Increment count
-    await env.RATE_LIMIT_KV.put(
-      kvKey,
-      JSON.stringify({
-        count: count + 1,
-        lastRequest: Date.now(),
-      }),
-      { expirationTtl: 3600 }
-    );
+    // Append current timestamp and save updated window to KV
+    timestamps.push(now);
+
+    // expirationTtl: 3600 is solely used as a garbage-collection mechanism for inactive keys when an IP stops sending requests;
+    // it does NOT manage or clear individual array elements.
+    await env.RATE_LIMIT_KV.put(kvKey, JSON.stringify(timestamps), {
+      expirationTtl: 3600,
+    });
   } catch (err) {
-    // If KV fails, log error and allow request to proceed cleanly
+    // Fail-open: If KV encounters an error, log error and allow request to proceed cleanly
     console.error('Rate limiting KV error:', err);
   }
 
   return next();
 }
+

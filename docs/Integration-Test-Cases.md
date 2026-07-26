@@ -65,47 +65,48 @@ This document defines the integration test suite for the **Invoice Scanner Demo*
 ### Target Middleware: `functions/api/_middleware.ts` & `RATE_LIMIT_KV`
 
 #### Test Case ID: `IT-RATELIMIT-001`
-- **Target Boundary**: Middleware IP Detection & Rate Counter Increment
+- **Target Boundary**: Middleware IP Detection & Timestamp Array Push
 - **Preconditions**: Fresh KV namespace (`RATE_LIMIT_KV`) instance without existing rate limit key for client IP `203.0.113.195`.
 - **Trigger**: Send `POST /api/extract` with header `CF-Connecting-IP: 203.0.113.195`.
 - **Contract Verification**:
-  - KV key created: `ratelimit:203.0.113.195:{current_hour_epoch}`.
-  - Counter value set to `1`.
+  - KV key created: `rate:203.0.113.195`.
+  - Value stored as JSON array containing 1 timestamp `[1721865000000]`.
   - Key TTL set to `3600` seconds (1 hour).
   - Response HTTP Status: `200 OK`.
-  - Headers present: `X-RateLimit-Limit: 15`, `X-RateLimit-Remaining: 14`.
 - **Priority**: Critical
 
 #### Test Case ID: `IT-RATELIMIT-002`
-- **Target Boundary**: Rate Limit Ceiling Enforcement (15 Reqs/Hour)
-- **Preconditions**: KV key `ratelimit:203.0.113.195:{current_hour_epoch}` has count = `15`.
-- **Trigger**: Send 16th `POST /api/extract` request from IP `203.0.113.195`.
+- **Target Boundary**: Rate Limit Ceiling Enforcement (Sliding Window Log)
+- **Preconditions**: KV key `rate:203.0.113.195` contains `RATE_LIMIT_MAX` valid timestamps within the last 3600000 ms.
+- **Trigger**: Send additional `POST /api/extract` request from IP `203.0.113.195`.
 - **Contract Verification**:
-  - Middleware aborts execution without calling Anthropic LLM API.
+  - Middleware aborts execution without calling LLM API.
+  - KV `put` is NOT executed (array does not grow).
   - Response HTTP Status: `429 Too Many Requests`.
   - Response Headers:
-    - `Retry-After: 3600`
-    - `X-RateLimit-Limit: 15`
+    - `Retry-After: <calculated_seconds>`
+    - `X-RateLimit-Limit: 10`
     - `X-RateLimit-Remaining: 0`
   - Response Body:
     ```json
     {
       "error": "RateLimitExceeded",
-      "message": "You've reached the demo extraction limit (15 reqs/hr). Please try again later.",
-      "limit": 15,
+      "message": "You've reached the demo extraction limit (10 reqs/hr). Please try again later.",
+      "limit": 10,
       "remaining": 0,
-      "resetInSeconds": 3600
+      "resetInSeconds": 1850
     }
     ```
 - **Priority**: Critical
 
 #### Test Case ID: `IT-RATELIMIT-003`
-- **Target Boundary**: IP Detection Fallback Priority
-- **Preconditions**: `CF-Connecting-IP` header missing; `X-Forwarded-For: 198.51.100.44, 10.0.0.1` present.
-- **Trigger**: Send request to `/api/extract`.
+- **Target Boundary**: Per-Request Expired Timestamp Cleanup (Sliding 1-Hour Window)
+- **Preconditions**: KV key `rate:203.0.113.195` contains timestamps older than 3600000 ms alongside active timestamps.
+- **Trigger**: Send `POST /api/extract` from IP `203.0.113.195`.
 - **Contract Verification**:
-  - Middleware parses first IP from `X-Forwarded-For` (`198.51.100.44`).
-  - Rate limit counter in KV bound to key `ratelimit:198.51.100.44:{current_hour_epoch}`.
+  - Middleware filters out timestamps where `now - ts >= 3600000`.
+  - Expired timestamps are removed, new timestamp is pushed, and filtered array is saved back to KV.
+  - Response HTTP Status: `200 OK`.
 - **Priority**: High
 
 ---

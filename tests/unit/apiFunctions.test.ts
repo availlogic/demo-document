@@ -158,8 +158,47 @@ describe('Cloudflare Functions - extract.ts', () => {
   });
 });
 
-describe('Cloudflare Functions - _middleware.ts', () => {
-  it('should use RATE_LIMIT_MAX from env to enforce rate limiting', async () => {
+describe('Cloudflare Functions - _middleware.ts (Sliding Window Log Rate Limiting)', () => {
+  it('should allow request and push current timestamp to KV when under limit', async () => {
+    const store = new Map<string, string>();
+    const optionsMap = new Map<string, { expirationTtl?: number }>();
+    const mockKv = {
+      get: vi.fn(async (key: string) => store.get(key) || null),
+      put: vi.fn(async (key: string, value: string, options?: { expirationTtl?: number }) => {
+        store.set(key, value);
+        if (options) optionsMap.set(key, options);
+      }),
+    };
+
+    const clientIp = '192.168.1.100';
+    const kvKey = `rate:${clientIp}`;
+
+    const request = new Request('http://localhost/api/extract', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': clientIp },
+    });
+
+    const next = vi.fn().mockResolvedValue(new Response('OK', { status: 200 }));
+
+    const response = await middlewareOnRequest({
+      request,
+      env: {
+        RATE_LIMIT_KV: mockKv,
+        RATE_LIMIT_MAX: '10',
+      },
+      next,
+    });
+
+    expect(response.status).toBe(200);
+    expect(next).toHaveBeenCalled();
+    expect(mockKv.get).toHaveBeenCalledWith(kvKey);
+    expect(mockKv.put).toHaveBeenCalledWith(kvKey, expect.any(String), { expirationTtl: 3600 });
+    const storedArray = JSON.parse(store.get(kvKey)!);
+    expect(Array.isArray(storedArray)).toBe(true);
+    expect(storedArray.length).toBe(1);
+  });
+
+  it('should filter out expired timestamps (>1 hour old) on each request', async () => {
     const store = new Map<string, string>();
     const mockKv = {
       get: vi.fn(async (key: string) => store.get(key) || null),
@@ -168,11 +207,54 @@ describe('Cloudflare Functions - _middleware.ts', () => {
       }),
     };
 
-    const clientIp = '192.168.1.100';
-    const hourTimestamp = Math.floor(Date.now() / 3600000);
-    const kvKey = `ratelimit:${clientIp}:${hourTimestamp}`;
-    // Pre-populate KV with count = 10
-    store.set(kvKey, JSON.stringify({ count: 10, lastRequest: Date.now() }));
+    const clientIp = '192.168.1.101';
+    const kvKey = `rate:${clientIp}`;
+    const now = Date.now();
+    // Pre-populate with 2 expired timestamps and 1 valid timestamp
+    const expired1 = now - 3700000;
+    const expired2 = now - 3600001;
+    const valid1 = now - 1000;
+    store.set(kvKey, JSON.stringify([expired1, expired2, valid1]));
+
+    const request = new Request('http://localhost/api/extract', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': clientIp },
+    });
+
+    const next = vi.fn().mockResolvedValue(new Response('OK', { status: 200 }));
+
+    const response = await middlewareOnRequest({
+      request,
+      env: {
+        RATE_LIMIT_KV: mockKv,
+        RATE_LIMIT_MAX: '2',
+      },
+      next,
+    });
+
+    expect(response.status).toBe(200);
+    expect(next).toHaveBeenCalled();
+    const storedArray = JSON.parse(store.get(kvKey)!);
+    // expired1 and expired2 should be filtered out, leaving valid1 + new current timestamp = 2 items
+    expect(storedArray.length).toBe(2);
+    expect(storedArray[0]).toBe(valid1);
+  });
+
+  it('should enforce rate limit and return 429 with Retry-After when active timestamps reach limit without writing to KV', async () => {
+    const store = new Map<string, string>();
+    const mockKv = {
+      get: vi.fn(async (key: string) => store.get(key) || null),
+      put: vi.fn(async (key: string, value: string) => {
+        store.set(key, value);
+      }),
+    };
+
+    const clientIp = '192.168.1.102';
+    const kvKey = `rate:${clientIp}`;
+    const now = Date.now();
+    // 30 minutes ago (1800000 ms)
+    const activeTimestamps = Array.from({ length: 10 }, (_, i) => now - 1800000 + i * 1000);
+    store.set(kvKey, JSON.stringify(activeTimestamps));
 
     const request = new Request('http://localhost/api/extract', {
       method: 'POST',
@@ -191,10 +273,71 @@ describe('Cloudflare Functions - _middleware.ts', () => {
     });
 
     expect(response.status).toBe(429);
+    expect(next).not.toHaveBeenCalled();
+    // Verify put was NOT called when rate limit is exceeded
+    expect(mockKv.put).not.toHaveBeenCalled();
+
     const body = await response.json();
     expect(body.error).toBe('RateLimitExceeded');
     expect(body.limit).toBe(10);
-    expect(response.headers.get('X-RateLimit-Limit')).toBe('10');
-    expect(next).not.toHaveBeenCalled();
+    expect(response.headers.get('Retry-After')).toBeDefined();
+    const retryAfterSeconds = parseInt(response.headers.get('Retry-After')!, 10);
+    expect(retryAfterSeconds).toBeGreaterThan(0);
+    expect(retryAfterSeconds).toBeLessThanOrEqual(3600);
+  });
+
+  it('should exclusively use CF-Connecting-IP and ignore X-Forwarded-For', async () => {
+    const store = new Map<string, string>();
+    const mockKv = {
+      get: vi.fn(async (key: string) => store.get(key) || null),
+      put: vi.fn(async (key: string, value: string) => {
+        store.set(key, value);
+      }),
+    };
+
+    const request = new Request('http://localhost/api/extract', {
+      method: 'POST',
+      headers: {
+        'CF-Connecting-IP': '203.0.113.50',
+        'X-Forwarded-For': '198.51.100.20',
+      },
+    });
+
+    const next = vi.fn().mockResolvedValue(new Response('OK', { status: 200 }));
+
+    await middlewareOnRequest({
+      request,
+      env: { RATE_LIMIT_KV: mockKv },
+      next,
+    });
+
+    expect(mockKv.get).toHaveBeenCalledWith('rate:203.0.113.50');
+    expect(mockKv.get).not.toHaveBeenCalledWith('rate:198.51.100.20');
+  });
+
+  it('should fail-open when KV operation encounters an exception', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const mockKv = {
+      get: vi.fn().mockRejectedValue(new Error('KV connection error')),
+      put: vi.fn(),
+    };
+
+    const request = new Request('http://localhost/api/extract', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '192.168.1.103' },
+    });
+
+    const next = vi.fn().mockResolvedValue(new Response('OK', { status: 200 }));
+
+    const response = await middlewareOnRequest({
+      request,
+      env: { RATE_LIMIT_KV: mockKv },
+      next,
+    });
+
+    expect(response.status).toBe(200);
+    expect(next).toHaveBeenCalled();
+    expect(consoleSpy).toHaveBeenCalledWith('Rate limiting KV error:', expect.any(Error));
+    consoleSpy.mockRestore();
   });
 });

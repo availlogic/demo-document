@@ -107,4 +107,4 @@ npx wrangler pages deploy dist --project-name=document-availlogic-demo
 
 ### Backup & Security Strategy
 - **Zero Server-Side Persistence**: The application stores zero persistent user data. KV keys expire automatically after 1 hour (TTL: 3600s).
-- **IP Rate Limiting**: Enforces strict 15 requests per hour limit per IP address to safeguard Anthropic API quotas.
+- **IP Rate Limiting**: Enforces strict sliding window IP rate limiting (configurable via `RATE_LIMIT_MAX`) to safeguard LLM API quotas.

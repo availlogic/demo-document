@@ -33,7 +33,7 @@ The **Invoice Scanner Demo** (`document.availlogic.com`) is a high-performance, 
 | **Styling & Design System** | Tailwind CSS | `^3.4.0` | Utility-first CSS supporting strict Light Mode financial palette tokens. |
 | **Typography System** | Google Fonts | Inter & JetBrains Mono | Inter for crisp UI readability; JetBrains Mono for monetary values and JSON pre-views. |
 | **Edge Serverless Backend** | Cloudflare Pages Functions | Node.js 20.x Compatible | Low-latency edge execution without cold starts for the LLM extraction proxy. |
-| **Edge Rate Limiting** | Cloudflare KV | `RATE_LIMIT_KV` | IP-based request counter tracking (15 req/hr limit per IP). |
+| **Edge Rate Limiting** | Cloudflare KV | `RATE_LIMIT_KV` | Sliding window log IP-based request tracking (`rate:{IP}`). |
 | **Vector & AI Services** | Cloudflare Workers AI & Vectorize | `@cf/baai/bge-small-en-v1.5` / `demo-document-vectors` | Vector embedding & semantic indexing support for AI Document retrieval services. |
 | **LLM Provider** | Anthropic Claude API | `claude-3-5-sonnet-20241022` | High-precision zero-shot structured JSON extraction from unstructured text. |
 | **Unit & Integration Test**| Vitest & Testing Library | `^2.0.0` | Fast unit/integration runner matching Vite setup. |
@@ -209,7 +209,7 @@ Output detail string format: `"Expected 2,750.00, found 2,000.00 (Variance: 750.
 ### 7.1 Security Architecture
 - **Stateless Processing**: Zero backend storage of user-pasted text inputs or extracted JSON metadata.
 - **Secret Binding**: `LLM_API_KEY` is maintained strictly within Cloudflare Pages secret environment variables. It is never bundled into client-side JavaScript or committed to git.
-- **IP Rate Limiting**: The `_middleware.ts` interceptor uses Cloudflare KV (`RATE_LIMIT_KV`) to enforce a limit of **15 requests per hour per client IP address**.
+- **IP Rate Limiting**: The `_middleware.ts` interceptor uses Cloudflare KV (`RATE_LIMIT_KV`) with a Sliding Window Log (timestamp array) to enforce an IP limit (configurable via `RATE_LIMIT_MAX`, default 10 req/hr).
 
 ### 7.2 Cloudflare Infrastructure Setup (`wrangler.toml`)
 ```toml
@@ -218,9 +218,9 @@ pages_build_output_dir = "dist"
 compatibility_date = "2024-01-01"
 
 [vars]
-LLM_BASE_URL = "https://api.anthropic.com/v1/messages"
-LLM_MODEL_NAME = "claude-3-5-sonnet-20241022"
-RATE_LIMIT_MAX = "15"
+LLM_BASE_URL = "https://api.minimaxi.com/anthropic/v1/messages"
+LLM_MODEL_NAME = "MiniMax-M3"
+RATE_LIMIT_MAX = "10"
 EMBEDDING_MODEL_NAME = "@cf/baai/bge-small-en-v1.5"
 
 [[kv_namespaces]]

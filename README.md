@@ -54,7 +54,7 @@ The **Invoice Scanner Demo** (`document.availlogic.com`) solves this by providin
 ### Core Tech Stack
 - **Frontend**: React 18, TypeScript, Tailwind CSS, Lucide Icons, Vite
 - **Edge Backend**: Cloudflare Pages Functions (Node.js 20.x runtime compatible)
-- **Rate Limiting**: Cloudflare KV (`RATE_LIMIT_KV` namespace, 15 req/hr per IP)
+- **Rate Limiting**: Cloudflare KV (`RATE_LIMIT_KV` namespace, sliding window log rate limit per IP)
 - **Vector Search & AI Vision**: Cloudflare Vectorize (`demo-document-vectors`), MiniMax M3 Vision & Anthropic Claude 3.5 Sonnet
 - **Test Frameworks**: Vitest (Unit/Integration), Playwright (E2E Multi-Device)
 
